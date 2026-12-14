@@ -12,6 +12,7 @@ dependencies = [
   "scipy>=1.14",
   "seaborn>=0.13",
   "statsmodels>=0.15",
+  "tabulate>=0.9",
 ]
 
 [tool.uv]
