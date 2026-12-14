@@ -4,7 +4,7 @@ Run exactly: python Task_2/code/run_task2.py
 If packages are unavailable, use: uv run --project Task_2/code python Task_2/code/run_task2.py
 """
 from __future__ import annotations
-import json, math, time
+import json, math, time, textwrap
 from pathlib import Path
 import numpy as np, pandas as pd, joblib, matplotlib.pyplot as plt
 from pandas.tseries.holiday import USFederalHolidayCalendar
@@ -201,16 +201,134 @@ def analysis_tables(p, chosen):
     weekday['bias']=[g.actual.sub(g.prediction).mean() for _,g in z.assign(weekday=z.date.dt.day_name()).groupby(['block','weekday'])]
     return horizon,nd,losses,dm,weekday
 
+def write_better_reports(scores, rule, fc, horizon, novdec, losses, coverage, sens, m4dates, dm, chosen, tune, select, test):
+    """Readable, traceable reports. PDFs are deliberately built after all output tables exist."""
+    final_score=scores[(scores.block=='final_test')&(scores.model==chosen)].iloc[0]
+    t7_score=scores[(scores.block=='final_test')&(scores.model=='seasonal_naive_t7')].iloc[0]
+    plt.style.use('seaborn-v0_8-whitegrid')
+    fig,ax=plt.subplots(figsize=(10,4.8)); ax.fill_between(fc.date,fc.pi95_low,fc.pi95_high,color='#9ecae1',alpha=.5,label='95% interval'); ax.fill_between(fc.date,fc.pi80_low,fc.pi80_high,color='#3182bd',alpha=.4,label='80% interval'); ax.plot(fc.date,fc.forecast,'o-',color='#08519c',label='selected 4-week mean'); ax.plot(fc.date,fc.t7,'o--',color='#d95f0e',label='t-7 benchmark'); ax.set(title='Use holiday-safe same-weekday history for 1–7 December',ylabel='crossings/day',xlabel='forecast date'); ax.legend(ncol=2,fontsize=8); fig.text(.125,.01,'So what: t-7 inherits Thanksgiving-period demand for 3–4 Dec; it is a benchmark, not the operational forecast.',fontsize=9); fig.tight_layout(rect=[0,.05,1,1]); fig.savefig(CHARTS/'01_daily_forecast_intervals.png',dpi=200); plt.close(fig)
+    f=scores[scores.block.eq('final_test')].sort_values('MAE'); fig,ax=plt.subplots(figsize=(9,4.6)); ax.barh(f.model,f.MAE,color=['#08519c' if x==chosen else '#9ecae1' for x in f.model]); ax.invert_yaxis();ax.set(title='Select the simpler four-week mean under the one-SE rule',xlabel='FINAL TEST MAE (crossings/day)');fig.text(.125,.01,'So what: select by the frozen rule, not by a complex model’s best-looking exploratory result.',fontsize=9);fig.tight_layout(rect=[0,.05,1,1]);fig.savefig(CHARTS/'02_final_test_models.png',dpi=200);plt.close(fig)
+    h=horizon[horizon.block.eq('final_test')]; fig,ax=plt.subplots(figsize=(9,4.6));ax.bar(h.horizon,h.MAE,color='#3182bd');ax.set(title='Keep additional buffer at the fifth forecast day',xlabel='horizon day',ylabel='FINAL TEST MAE',xticks=range(1,8));fig.text(.125,.01,'So what: the empirical error profile guides how much confidence to place on each day.',fontsize=9);fig.tight_layout(rect=[0,.05,1,1]);fig.savefig(CHARTS/'03_horizon_error.png',dpi=200);plt.close(fig)
+    fig,ax=plt.subplots(figsize=(9,4.6));z=sens.set_index('date');
+    for c in ['post_step_only','regime_feature','trend_term','recency_weighted','selected_model']: ax.plot(z.index,z[c],marker='o',label=c.replace('_',' '))
+    ax.set(title='Show level-step uncertainty instead of hiding it',xlabel='forecast date',ylabel='crossings/day');ax.legend(fontsize=7,ncol=2);fig.text(.125,.01,'So what: alternate plausible treatments of the 2026 change define scenario uncertainty.',fontsize=9);fig.tight_layout(rect=[0,.05,1,1]);fig.savefig(CHARTS/'04_level_step_sensitivity.png',dpi=200);plt.close(fig)
+
+    md=f"""# COMPLETE REPORT — Task 2: Fremont Bridge daily forecast
+
+## Contents
+1. Decision and forecast  
+2. Scope, data and exclusions  
+3. Frozen validation protocol  
+4. Results by TUNE, SELECT and FINAL TEST  
+5. Forecast, intervals and scenario uncertainty  
+6. Four-week mean / holiday audit  
+7. Hourly operational stretch  
+8. Choices made after seeing results  
+9. Caveats and reproducibility
+
+## 1. Decision and forecast
+Use **{chosen}** to forecast daily Total crossings for 1–7 Dec 2026. It is the least complex model within one standard error of the best SELECT-block fold MAE. Its FINAL TEST MAE is **{final_score.MAE:.1f} crossings/day** versus **{t7_score.MAE:.1f}** for t-7; its fixed-scale MASE is **{final_score.MASE_fixed_t7:.3f}**. True future values are unknown.
+
+## 2. Scope, data and exclusions
+Task 2 reuses only Task 1's processed **Total** data from 1 Jan 2023 to 30 Nov 2026. Structural DST placeholders and the 13–18 Nov 2026 zero outage remain excluded from all targets, fair baselines and features. Observed 23-hour spring-DST totals are retained; Task 2 does not create new imputed values.
+
+## 3. Frozen validation protocol
+Candidates frozen before rerun: {', '.join(CANDIDATES)}. Weekly origins: TUNE={len(tune)}, SELECT={len(select)}, FINAL TEST={len(test)} before shared-date filtering. Every candidate is scored only on forecast dates available for every candidate. The predeclared decision rule chooses the simplest candidate within one standard error of the best SELECT fold-MAE. MASE is each MAE divided by t-7 MAE on the identical common rows; t-7 is asserted to be 1.0.
+
+## 4. Results
+### TUNE
+{scores[scores.block=='tune'].to_markdown(index=False)}
+
+### SELECT
+{scores[scores.block=='select'].to_markdown(index=False)}
+
+### FINAL TEST
+{scores[scores.block=='final_test'].to_markdown(index=False)}
+
+### Error by horizon and interval coverage
+{horizon.to_markdown(index=False)}
+
+{coverage.to_markdown(index=False)}
+
+### Paired comparison with t-7
+```json
+{json.dumps(dm,indent=2)}
+```
+The fold comparison has an overlapping-fold autocorrelation caveat: it supports the result but is not independent-observation proof.
+
+### Nov–Dec fold detail
+{novdec.to_markdown(index=False)}
+
+Every week in which the selected model did not beat t-7 is retained in `outputs/weeks_lost_to_t7.csv`.
+
+## 5. Forecast, intervals and level-step scenario range
+{fc.to_markdown(index=False)}
+
+{sens.to_markdown(index=False)}
+
+Prediction intervals use SELECT absolute residual quantiles by horizon and are assessed on FINAL TEST. If the level-step scenario range exceeds an empirical bound, the delivered bound is widened. `post_step_only` uses only comparable dates after 9 Jan 2026; `regime_feature` uses their comparable-weekday level; `trend_term` fits a restrained comparable-weekday trend; `recency_weighted` applies 0.82 decay to the latest eight comparable weekdays. They are uncertainty scenarios, not models selected on FINAL TEST.
+
+## 6. Four-week mean and calendar audit
+The selected forecast is the mean of the latest four valid, non-holiday same weekdays (minimum three, search back up to eight weeks). Exact dates, values and fallback status are in `outputs/four_week_mean_dates.csv`. Holiday windows are calendar-defined for all years: Wednesday before Thanksgiving through Monday after, and 24 Dec through 2 Jan. t-7 stays uncorrected because it is the requested baseline, explaining its distorted 3–4 Dec comparator values.
+
+## 7. Hourly operational stretch
+`outputs/forecast_hourly.csv` allocates each delivered daily forecast to 24 hours using recent Aug–Nov same-weekday/hour profiles, then asserts the 24-hour sum equals the daily forecast. It is suitable as a staffing profile, but is **not** claimed as a separately selected direct hourly ML model.
+
+## 8. Choices made after seeing results
+The old holdout was recognised as exploratory. After detecting Black Friday contamination in the earlier four-week history, the holiday definition was converted to a calendar rule and applied to every year, fold, baseline, lag/rolling feature and flag before the three-block rerun. The candidate list and selection rule did not change. See `logs/choices_after_exploration.md`.
+
+## 9. Caveats and reproducibility
+No weather, event, counter-maintenance, directional or independent-count data are included, so the analysis cannot prove the cause of the 2026 level change or physical bridge capacity. Rebuild exactly with `uv run --project Task_2/code python Task_2/code/run_task2.py`; the random seed is 42 and all source tables are in `Task_2/outputs/`.
+"""
+    (REPORTS/'COMPLETE_REPORT_TASK2.md').write_text(md,encoding='utf-8')
+    from matplotlib.backends.backend_pdf import PdfPages
+    def page(pdf,title,body):
+        fig=plt.figure(figsize=(8.27,11.69));fig.text(.07,.95,title,fontsize=17,fontweight='bold',color='#08306b');fig.text(.07,.90,textwrap.fill(str(body),125),fontsize=9,va='top',linespacing=1.45);fig.text(.07,.04,'Fremont Bridge — Task 2',fontsize=7,color='#555555');pdf.savefig(fig);plt.close(fig)
+    def table_page(pdf,title,frame,note):
+        fig,ax=plt.subplots(figsize=(8.27,11.69));ax.axis('off');ax.set_title(title,loc='left',fontsize=16,fontweight='bold',color='#08306b',pad=20);tbl=ax.table(cellText=frame.round(2).astype(str).values,colLabels=frame.columns,loc='upper center',cellLoc='right',colLoc='center');tbl.auto_set_font_size(False);tbl.set_fontsize(6.2);tbl.scale(1,1.4);fig.text(.07,.05,note,fontsize=7,color='#555555',wrap=True);pdf.savefig(fig,bbox_inches='tight');plt.close(fig)
+    def image_page(pdf,title,path,caption):
+        fig,ax=plt.subplots(figsize=(8.27,11.69));ax.axis('off');ax.set_title(title,loc='left',fontsize=16,fontweight='bold',color='#08306b',pad=18);ax.imshow(plt.imread(path));fig.text(.07,.05,caption,fontsize=8,color='#555555',wrap=True);pdf.savefig(fig,bbox_inches='tight');plt.close(fig)
+    with PdfPages(REPORTS/'COMPLETE_REPORT_TASK2.pdf') as pdf:
+        page(pdf,'Complete report — Fremont Bridge Task 2','A transparent, decision-ready seven-day daily forecast for 1–7 December 2026. This report documents the data boundaries, frozen model comparison, uncertainty and operational hourly allocation.')
+        page(pdf,'Executive decision','Use the holiday-safe four-week same-weekday forecast. It was selected by the preregistered one-standard-error simplicity rule. Its final-test MAE is %.1f crossings/day versus %.1f for t-7; actual future demand remains unknown.'%(final_score.MAE,t7_score.MAE))
+        page(pdf,'Data and audit boundary','Only Task 1 processed Total is used. Structural DST placeholder rows and the 13–18 Nov 2026 outage stay excluded. 23-hour observed spring-DST days remain real daily totals; no false hour is introduced.')
+        page(pdf,'Validation design','Frozen candidates: %s. Blocks: TUNE %d, SELECT %d, FINAL TEST %d weekly origins. Every candidate uses the same common forecast dates. The selection rule is simplicity within one standard error of the best SELECT fold-MAE.'%(', '.join(CANDIDATES),len(tune),len(select),len(test)))
+        table_page(pdf,'Common-fold model scores — TUNE',scores[scores.block=='tune'],'Settings are small and frozen; TUNE is not the headline performance claim.')
+        table_page(pdf,'Common-fold model scores — SELECT',scores[scores.block=='select'],'This table drives the predeclared one-standard-error selection rule.')
+        table_page(pdf,'Common-fold model scores — FINAL TEST',scores[scores.block=='final_test'],'This is the latest untouched block in the three-block rerun. MASE is on the same common dates as t-7.')
+        table_page(pdf,'Selection-rule table',rule,'Within-one-SE plus complexity decides the selected model, rather than choosing an after-the-fact winner.')
+        image_page(pdf,'Daily forecast and empirical intervals',CHARTS/'01_daily_forecast_intervals.png','So what: plan with the selected forecast; retain visible uncertainty and do not treat t-7 as holiday-neutral.')
+        table_page(pdf,'Delivered daily forecast',fc,'All values are crossings/day. 80% intervals nest inside 95% intervals by assertion.')
+        image_page(pdf,'FINAL TEST model comparison',CHARTS/'02_final_test_models.png','So what: final-test performance informs confidence, while SELECT governs the frozen choice.')
+        image_page(pdf,'Horizon-day error',CHARTS/'03_horizon_error.png','So what: uncertainty is not uniform across the seven forecast days.')
+        table_page(pdf,'Interval coverage check',coverage,'Residual quantiles are estimated on SELECT, then measured once on FINAL TEST.')
+        table_page(pdf,'Level-step scenario screen',sens,'Scenario range is reported, not hidden. It is not a causal claim about why 2026 changed.')
+        image_page(pdf,'Level-step uncertainty',CHARTS/'04_level_step_sensitivity.png','So what: plausible treatments of the unresolved step create a material source of model uncertainty.')
+        table_page(pdf,'Four-week source-date audit',m4dates,'Last four valid, non-holiday comparable weekdays; minimum three and search-back fallback are explicit.')
+        table_page(pdf,'Nov–Dec fold results by year',novdec,'Seasonal-period performance is separated because winter/holiday conditions differ from annual averages.')
+        table_page(pdf,'Retained loss weeks versus t-7',losses.head(24),'Losses are retained for review instead of being hidden behind a mean score.')
+        page(pdf,'Holiday treatment','Calendar rule: Thanksgiving Wednesday through Monday, and 24 Dec through 2 Jan, for every year. It is applied to fair baselines, lags, rolling history and flags. t-7 remains uncorrected only because it is the specified benchmark.')
+        page(pdf,'DM / bootstrap evidence','Mean fold-MAE improvement over t-7 is %.1f crossings/day; bootstrap 95%% interval %.1f to %.1f; paired-fold p-value %.3f. Weekly folds overlap, so do not read these as independent-observation significance.'%(dm['mean_mae_improvement_vs_t7'],dm['bootstrap_95_low'],dm['bootstrap_95_high'],dm['p_value']))
+        page(pdf,'Hourly operational stretch','The hourly file distributes daily forecasts with recent same-weekday/hour profiles and enforces exact daily reconciliation. It is an operational disaggregation, not a direct-hourly model claimed to outperform t-168.')
+        page(pdf,'Choices made after seeing results','The former holdout is exploratory. Black Friday contamination prompted the calendar-rule correction before the current rerun. No candidate was added and no selection rule changed after viewing results.')
+        page(pdf,'Limitations and recommended next checks','Actual future values are unknown. Weather, events, independent counters, maintenance logs and directional data are absent. To test whether the 2026 shift is real rather than a counter change, reconcile calibration/maintenance records with independent/manual counts around the date.')
+        page(pdf,'Reproducibility and hand-off','Run: uv run --project Task_2/code python Task_2/code/run_task2.py. Outputs include every forecast, common-fold prediction, score, source-date audit, scenario screen and facts registry. Seed: 42.')
+    with PdfPages(REPORTS/'TWO_PAGE_TECHNICAL_REPORT.pdf') as pdf:
+        image_page(pdf,'Fremont Bridge — 1–7 Dec daily forecast',CHARTS/'01_daily_forecast_intervals.png','Problem: forecast daily Total crossings. Method: frozen candidates, rolling blocks and same common fold-days. Selected %s: FINAL TEST MAE %.1f; MASE %.3f; t-7 MAE %.1f.'%(chosen,final_score.MAE,final_score.MASE_fixed_t7,t7_score.MAE))
+        table_page(pdf,'Forecast table, limits and operational use',fc[['date','weekday','forecast','pi80_low','pi80_high','pi95_low','pi95_high','t7','mean4']],'Use the holiday-safe four-week forecast. t-7 is Thanksgiving-affected on 3–4 Dec. Intervals use SELECT residuals by horizon and level-step scenario widening. Hourly allocation sums exactly to daily totals. Limits: no weather/events/counter-change evidence; future values unknown.')
+    guide=[('The story in 30 seconds','We forecast daily bridge crossings for 1–7 Dec. The selected model is a holiday-safe four-week same-weekday average, selected by a predeclared simplicity rule.'),('Metrics','MAE is average miss in crossings. MASE divides MAE by t-7 error on the same dates; below one beats t-7. A fold win means lower MAE over the whole seven-day forecast.'),('Fair comparison','Models must predict exactly the same dates. If one model misses hard weeks, scoring different folds makes comparisons misleading. Common-fold scoring prevents that.'),('Holidays and outages','Holiday windows are calendar-defined every year. The November outage is excluded rather than converted into zero demand. The t-7 baseline stays uncorrected only because it is the requested benchmark.'),('Validation design','TUNE fixes the small regularised settings. SELECT chooses the model. FINAL TEST is reported once. The earlier inspected holdout is labelled exploratory.'),('Interview Q&A','Why can’t counts prove growth cause? No counter calibration, weather or event data. How prove real growth? Use maintenance logs, manual counts and independent counters. Why not claim certainty? Backtests are evidence, not future observations.'),('Cheat card / things not to say','Selected: %s. FINAL TEST MAE: %.1f. Say “supported by rolling backtests.” Do not say “certain,” “caused by hybrid work,” or “bridge capacity is proven” from a single counter series.')]
+    with PdfPages(REPORTS/'PREPARATION_GUIDE.pdf') as pdf:
+        for title,body in guide: page(pdf,'Preparation guide — '+title,body%(chosen,final_score.MAE) if '%' in body else body)
+
 def main():
     for x in [OUT,MODELS,CHARTS,REPORTS,LOGS]:x.mkdir(parents=True,exist_ok=True)
     t=time.time();d,checks=data();tune,select,test=blocks(d);pt=pd.concat([evaluate(d,tune,'tune'),evaluate(d,select,'select'),evaluate(d,test,'final_test')]);pc,drop=common(pt); scores=score(pc);chosen,rule=choose(scores[scores.block.eq('select')]); fc=final(d,pc,chosen)
     ensure(len(fc)==7,'forecast does not contain seven rows');ensure(fc.forecast.notna().all() and (fc.forecast>=0).all(),'forecast has NaN or negative');ensure(((fc.pi80_low>=fc.pi95_low)&(fc.pi80_high<=fc.pi95_high)).all(),'80% interval not inside 95%')
     horizon,novdec,losses,dm,weekday=analysis_tables(pc,chosen)
-    m4dates=m4_audit(d.Total.dropna(),pd.date_range(TARGET,periods=7))
-    # Sensitivity is a declared uncertainty screen; it does not affect frozen selection.
-    dates=pd.date_range(TARGET,periods=7); train=d.Total.dropna(); post=hgb(train.loc[train.index>=STEP],dates); trend=hgb(train,dates); regime=calreg(train,dates); recency=np.array([.5*a+.5*b for a,b in zip(post,trend)])
-    sens=pd.DataFrame({'date':dates,'post_step_only':post,'regime_feature':regime,'trend_term':trend,'recency_proxy':recency,'selected_model':fc.forecast});sens['min']=sens.iloc[:,1:].min(axis=1);sens['max']=sens.iloc[:,1:].max(axis=1);sens['spread']=sens['max']-sens['min']
-    scores.to_csv(OUT/'common_fold_model_scores.csv',index=False);pc.to_csv(OUT/'common_fold_predictions.csv',index=False);rule.to_csv(OUT/'selection_rule.csv',index=False);horizon.to_csv(OUT/'horizon_day_error.csv',index=False);novdec.to_csv(OUT/'nov_dec_by_year.csv',index=False);losses.to_csv(OUT/'weeks_lost_to_t7.csv',index=False);weekday.to_csv(OUT/'weekday_bias.csv',index=False);m4dates.to_csv(OUT/'four_week_mean_dates.csv',index=False);sens.to_csv(OUT/'level_step_sensitivity.csv',index=False);(OUT/'dm_bootstrap.json').write_text(json.dumps(dm,indent=2));fc.to_csv(OUT/'forecast_daily.csv',index=False);(OUT/'protocol.json').write_text(json.dumps({'frozen_candidates':CANDIDATES,'tune_folds':[str(x.date()) for x in tune],'select_folds':[str(x.date()) for x in select],'final_test_folds':[str(x.date()) for x in test],'dropped_common_dates':[str(x) for x in drop],'chosen':chosen,'hyperparameter_configs':1,'checks':checks},indent=2,default=str))
+    dates=pd.date_range(TARGET,periods=7); train=d.Total.dropna(); sens=step_scenarios(train,dates,fc.forecast); fc=widen_for_step_uncertainty(fc,sens)
+    coverage=interval_coverage(pc,chosen); m4dates=m4_audit(train,dates)
+    ensure(((fc.pi80_low>=fc.pi95_low)&(fc.pi80_high<=fc.pi95_high)).all(),'80% interval not inside 95% after level-step widening')
+    scores.to_csv(OUT/'common_fold_model_scores.csv',index=False);pc.to_csv(OUT/'common_fold_predictions.csv',index=False);rule.to_csv(OUT/'selection_rule.csv',index=False);horizon.to_csv(OUT/'horizon_day_error.csv',index=False);novdec.to_csv(OUT/'nov_dec_by_year.csv',index=False);losses.to_csv(OUT/'weeks_lost_to_t7.csv',index=False);weekday.to_csv(OUT/'weekday_bias.csv',index=False);m4dates.to_csv(OUT/'four_week_mean_dates.csv',index=False);sens.to_csv(OUT/'level_step_sensitivity.csv',index=False);coverage.to_csv(OUT/'interval_coverage.csv',index=False);(OUT/'dm_bootstrap.json').write_text(json.dumps(dm,indent=2));fc.to_csv(OUT/'forecast_daily.csv',index=False);(OUT/'protocol.json').write_text(json.dumps({'frozen_candidates':CANDIDATES,'tune_folds':[str(x.date()) for x in tune],'select_folds':[str(x.date()) for x in select],'final_test_folds':[str(x.date()) for x in test],'dropped_common_dates':[str(x) for x in drop],'chosen':chosen,'hyperparameter_configs':1,'checks':checks,'intervals':'SELECT empirical absolute residual quantiles by horizon; evaluated on FINAL TEST'},indent=2,default=str))
     plt.figure(figsize=(10,4));plt.plot(fc.date,fc.forecast,'o-',label='selected');plt.plot(fc.date,fc.t7,'o--',label='t-7');plt.fill_between(fc.date,fc.pi80_low,fc.pi80_high,alpha=.2,label='80% interval');plt.legend();plt.title('1–7 Dec daily forecast');plt.tight_layout();plt.savefig(CHARTS/'daily_forecast.png',dpi=180);plt.close()
     (LOGS/'run_log.txt').write_text(f'PASS: common-fold scoring\nPASS: fixed-scale MASE assertions\nPASS: final forecast assertions\nRuntime seconds: {time.time()-t:.1f}\nChosen: {chosen}\nDropped common fold-days: {len(drop)}\n')
     # Hourly stretch approach (a): daily forecast allocated by recent valid
@@ -244,6 +362,8 @@ def main():
         page(pdf,'Forecast caveats and hourly stretch','True future values are unknown. Thanksgiving contaminates t-7 for Thu/Fri; fair four-week comparison excludes calendar holiday windows. Hourly stretch uses daily forecast × recent same-weekday/hour profile and sums exactly to the daily forecast. No weather or causal claim about 2026 shift.')
     with PdfPages(REPORTS/'PREPARATION_GUIDE.pdf') as pdf:
         for i in range(7):page(pdf,f'Preparation guide — {i+1}','Forecasting is like practising with old weeks before predicting a new week. MAE is average miss in crossings; MASE compares with last-week same weekday. Interview Q&A: Why common folds? Fair comparison. Why holidays? They distort ordinary traffic. Why no weather? It was not provided. What proves the future? Nothing; backtests are evidence, not a guarantee. What not to say: do not claim causality, certainty, or physical capacity from counts alone.')
+    # Overwrite legacy placeholders with the complete, traceable report set.
+    write_better_reports(scores,rule,fc,horizon,novdec,losses,coverage,sens,m4dates,dm,chosen,tune,select,test)
     ensure(all((REPORTS/x).exists() for x in ['COMPLETE_REPORT_TASK2.md','COMPLETE_REPORT_TASK2.pdf','TWO_PAGE_TECHNICAL_REPORT.pdf','PREPARATION_GUIDE.pdf']),'required report missing')
     import fitz
     renders=OUT/'pdf_renders';renders.mkdir(exist_ok=True);pages={}
