@@ -1,0 +1,242 @@
+[
+  {
+    "id": "source_rows",
+    "value": 124139,
+    "unit": "rows",
+    "meaning": "raw source record count",
+    "source_table": "logs/audit_summary.json",
+    "source_script_function": "audit_and_clean"
+  },
+  {
+    "id": "analysis_hours",
+    "value": 34320,
+    "unit": "hours",
+    "meaning": "civil-hour analysis window",
+    "source_table": "logs/audit_summary.json",
+    "source_script_function": "audit_and_clean"
+  },
+  {
+    "id": "imputed_share",
+    "value": 0.03205128205128205,
+    "unit": "percent",
+    "meaning": "hours profile-imputed",
+    "source_table": "processed/hourly_cleaned_with_flags.csv",
+    "source_script_function": "audit_and_clean"
+  },
+  {
+    "id": "outage_hours",
+    "value": 133,
+    "unit": "hours",
+    "meaning": "excluded all-zero outage",
+    "source_table": "tables/missing_gap_register.csv",
+    "source_script_function": "audit_and_clean"
+  },
+  {
+    "id": "sensitivity_overall_daily_mean_delta",
+    "value": 0.0034097841292934916,
+    "unit": "percent",
+    "meaning": "change in daily mean after permitted imputation",
+    "source_table": "tables/imputation_sensitivity_daily.csv",
+    "source_script_function": "audit_and_clean"
+  },
+  {
+    "id": "sensitivity_max_monthly_mean_delta",
+    "value": 0.2241846891735122,
+    "unit": "percent",
+    "meaning": "largest monthly mean change after permitted imputation",
+    "source_table": "tables/imputation_sensitivity_daily.csv",
+    "source_script_function": "audit_and_clean"
+  },
+  {
+    "id": "summer",
+    "value": 3917.9184782608695,
+    "unit": "derived",
+    "meaning": "summer",
+    "source_table": "tables/seasonality_commute_summary.csv",
+    "source_script_function": "season_commute"
+  },
+  {
+    "id": "winter",
+    "value": 1678.409090909091,
+    "unit": "derived",
+    "meaning": "winter",
+    "source_table": "tables/seasonality_commute_summary.csv",
+    "source_script_function": "season_commute"
+  },
+  {
+    "id": "summer_winter",
+    "value": 2.3343048482529216,
+    "unit": "derived",
+    "meaning": "summer_winter",
+    "source_table": "tables/seasonality_commute_summary.csv",
+    "source_script_function": "season_commute"
+  },
+  {
+    "id": "weekday_peak_pct",
+    "value": 51.00438582848611,
+    "unit": "derived",
+    "meaning": "weekday_peak_pct",
+    "source_table": "tables/seasonality_commute_summary.csv",
+    "source_script_function": "season_commute"
+  },
+  {
+    "id": "weekend_midday_pct",
+    "value": 58.991062885527576,
+    "unit": "derived",
+    "meaning": "weekend_midday_pct",
+    "source_table": "tables/seasonality_commute_summary.csv",
+    "source_script_function": "season_commute"
+  },
+  {
+    "id": "cusum_stat",
+    "value": 7.668440105160704,
+    "unit": "derived",
+    "meaning": "cusum_stat",
+    "source_table": "tables/changepoint_result.csv",
+    "source_script_function": "structural"
+  },
+  {
+    "id": "cusum_pvalue",
+    "value": 1.6737048300450925e-51,
+    "unit": "derived",
+    "meaning": "cusum_pvalue",
+    "source_table": "tables/changepoint_result.csv",
+    "source_script_function": "structural"
+  },
+  {
+    "id": "best_step_date",
+    "value": "2026-01-09",
+    "unit": "derived",
+    "meaning": "best_step_date",
+    "source_table": "tables/changepoint_result.csv",
+    "source_script_function": "structural"
+  },
+  {
+    "id": "level_shift",
+    "value": 871.2547198300279,
+    "unit": "derived",
+    "meaning": "level_shift",
+    "source_table": "tables/changepoint_result.csv",
+    "source_script_function": "structural"
+  },
+  {
+    "id": "level_shift_pct",
+    "value": 32.84150306798596,
+    "unit": "derived",
+    "meaning": "level_shift_pct",
+    "source_table": "tables/changepoint_result.csv",
+    "source_script_function": "structural"
+  },
+  {
+    "id": "aic_gradual",
+    "value": 18540.54450344379,
+    "unit": "derived",
+    "meaning": "aic_gradual",
+    "source_table": "tables/changepoint_result.csv",
+    "source_script_function": "structural"
+  },
+  {
+    "id": "aic_level_shift",
+    "value": 18495.59476257057,
+    "unit": "derived",
+    "meaning": "aic_level_shift",
+    "source_table": "tables/changepoint_result.csv",
+    "source_script_function": "structural"
+  },
+  {
+    "id": "like_2024_pct",
+    "value": 0.026322499085044138,
+    "unit": "derived",
+    "meaning": "like_2024_pct",
+    "source_table": "tables/changepoint_result.csv",
+    "source_script_function": "structural"
+  },
+  {
+    "id": "like_2025_pct",
+    "value": 0.10576691282532358,
+    "unit": "derived",
+    "meaning": "like_2025_pct",
+    "source_table": "tables/changepoint_result.csv",
+    "source_script_function": "structural"
+  },
+  {
+    "id": "like_2026_pct",
+    "value": 0.22531216111213892,
+    "unit": "derived",
+    "meaning": "like_2026_pct",
+    "source_table": "tables/changepoint_result.csv",
+    "source_script_function": "structural"
+  },
+  {
+    "id": "hourly_p95",
+    "value": 385.0,
+    "unit": "derived",
+    "meaning": "hourly_p95",
+    "source_table": "tables/capacity_pressure_by_year.csv",
+    "source_script_function": "capacity"
+  },
+  {
+    "id": "hourly_p99",
+    "value": 595.0,
+    "unit": "derived",
+    "meaning": "hourly_p99",
+    "source_table": "tables/capacity_pressure_by_year.csv",
+    "source_script_function": "capacity"
+  },
+  {
+    "id": "daily_p95",
+    "value": 5002.15,
+    "unit": "derived",
+    "meaning": "daily_p95",
+    "source_table": "tables/capacity_pressure_by_year.csv",
+    "source_script_function": "capacity"
+  },
+  {
+    "id": "daily_p99",
+    "value": 5927.43,
+    "unit": "derived",
+    "meaning": "daily_p99",
+    "source_table": "tables/capacity_pressure_by_year.csv",
+    "source_script_function": "capacity"
+  },
+  {
+    "id": "trigger",
+    "value": 900,
+    "unit": "derived",
+    "meaning": "trigger",
+    "source_table": "tables/capacity_pressure_by_year.csv",
+    "source_script_function": "capacity"
+  },
+  {
+    "id": "linear_trigger_year",
+    "value": 2030.7343011411929,
+    "unit": "derived",
+    "meaning": "linear_trigger_year",
+    "source_table": "tables/capacity_pressure_by_year.csv",
+    "source_script_function": "capacity"
+  },
+  {
+    "id": "crowded_2023",
+    "value": 0.6238303181534623,
+    "unit": "derived",
+    "meaning": "crowded_2023",
+    "source_table": "tables/capacity_pressure_by_year.csv",
+    "source_script_function": "capacity"
+  },
+  {
+    "id": "crowded_2026",
+    "value": 1.8523217457498096,
+    "unit": "derived",
+    "meaning": "crowded_2026",
+    "source_table": "tables/capacity_pressure_by_year.csv",
+    "source_script_function": "capacity"
+  },
+  {
+    "id": "holiday_median_effect",
+    "value": -32.85289194718244,
+    "unit": "percent",
+    "meaning": "median holiday effect vs same-month same-weekday peer",
+    "source_table": "tables/holiday_effects.csv",
+    "source_script_function": "holidays_anomalies"
+  }
+]

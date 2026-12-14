@@ -1,0 +1,3 @@
+Command: uv run --project Task_1/code python Task_1/code/run_task1.py
+Runtime seconds: 13.4
+Raw input: D:\1)COLLAGE\PLACEMENTS\Kovai.co\Data\raw\Fremont_Bridge_-_Combined_Bicycle_and_Scooter_Counter_20261214.csv

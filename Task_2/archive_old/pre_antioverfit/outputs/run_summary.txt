@@ -1,0 +1,4 @@
+Runtime seconds: 37.4
+Folds: 42
+Selected model: ensemble_60pct_hgb_trend_40pct_4w
+Selection criterion: lowest mean MAE

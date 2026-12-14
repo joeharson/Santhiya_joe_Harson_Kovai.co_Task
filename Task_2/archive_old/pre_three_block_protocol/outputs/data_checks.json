@@ -1,0 +1,42 @@
+{
+  "valid_days": 1424,
+  "partial_or_masked_days": 6,
+  "dst_dates_retained_as_23_hour_observed_sums": [
+    "2023-03-12",
+    "2024-03-10",
+    "2025-03-09",
+    "2026-03-08"
+  ],
+  "outage_dates_masked": [
+    "2026-11-13",
+    "2026-11-14",
+    "2026-11-15",
+    "2026-11-16",
+    "2026-11-17",
+    "2026-11-18"
+  ],
+  "baseline_week_24_30_nov_masked_days": [],
+  "target_weekdays": {
+    "2026-12-01": "Tuesday",
+    "2026-12-02": "Wednesday",
+    "2026-12-03": "Thursday",
+    "2026-12-04": "Friday",
+    "2026-12-05": "Saturday",
+    "2026-12-06": "Sunday",
+    "2026-12-07": "Monday"
+  },
+  "frozen_candidates": [
+    "seasonal_naive_t7",
+    "same_weekday_4w",
+    "ets_weekly",
+    "sarimax_calendar_regime",
+    "hgb_regularized",
+    "ensemble_60_40",
+    "ensemble_equal"
+  ],
+  "hgb_hyperparameter_configs_tried": 1,
+  "ensemble_weights_predeclared": [
+    "60/40",
+    "50/50"
+  ]
+}

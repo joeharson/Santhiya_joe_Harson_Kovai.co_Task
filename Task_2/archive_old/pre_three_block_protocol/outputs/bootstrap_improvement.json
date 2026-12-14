@@ -1,0 +1,7 @@
+{
+  "mae_improvement_vs_t7": 112.98688578071979,
+  "bootstrap_95_lower": 22.031181965736376,
+  "bootstrap_95_upper": 199.5523639267495,
+  "n_bootstrap": 5000,
+  "seed": 42
+}

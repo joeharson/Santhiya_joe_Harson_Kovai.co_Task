@@ -1,0 +1,6 @@
+PASS: common-fold scoring
+PASS: fixed-scale MASE assertions
+PASS: final forecast assertions
+Runtime seconds: 61.7
+Chosen: same_weekday_4w
+Dropped common fold-days: 40

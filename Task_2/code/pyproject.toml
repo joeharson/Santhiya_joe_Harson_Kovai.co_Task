@@ -1,0 +1,18 @@
+[project]
+name = "fremont-bridge-task2"
+version = "0.1.0"
+description = "Leak-safe daily and hourly forecasting for the Fremont Bridge case study"
+requires-python = ">=3.12"
+dependencies = [
+  "matplotlib>=3.10",
+  "numpy>=2.0",
+  "pandas>=3.0",
+  "pypdf>=7.0",
+  "scikit-learn>=1.6",
+  "scipy>=1.14",
+  "seaborn>=0.13",
+  "statsmodels>=0.15",
+]
+
+[tool.uv]
+package = false

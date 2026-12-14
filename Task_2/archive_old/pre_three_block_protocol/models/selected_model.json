@@ -1,0 +1,52 @@
+{
+  "selected": "hgb_regularized",
+  "frozen_candidates": [
+    "seasonal_naive_t7",
+    "same_weekday_4w",
+    "ets_weekly",
+    "sarimax_calendar_regime",
+    "hgb_regularized",
+    "ensemble_60_40",
+    "ensemble_equal"
+  ],
+  "selection_rule": "simplest candidate within one standard error of lowest selection-block fold MAE",
+  "selection_folds": 44,
+  "holdout_folds": 12,
+  "ensemble_formula": "60% HGB + 40% holiday-safe 4-week mean if selected",
+  "hgb_hyperparameters": {
+    "categorical_features": "from_dtype",
+    "early_stopping": "auto",
+    "interaction_cst": null,
+    "l2_regularization": 2,
+    "learning_rate": 0.08,
+    "loss": "squared_error",
+    "max_bins": 255,
+    "max_depth": null,
+    "max_features": 1.0,
+    "max_iter": 30,
+    "max_leaf_nodes": 10,
+    "min_samples_leaf": 20,
+    "monotonic_cst": null,
+    "n_iter_no_change": 10,
+    "quantile": null,
+    "random_state": 42,
+    "scoring": "loss",
+    "tol": 1e-07,
+    "validation_fraction": 0.1,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "features": [
+    "cos1",
+    "holiday",
+    "lag14",
+    "lag28",
+    "lag364",
+    "lag7",
+    "month",
+    "roll7",
+    "sin1",
+    "trend",
+    "weekday"
+  ]
+}

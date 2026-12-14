@@ -1,0 +1,7 @@
+{
+  "n_holdout_folds": 11,
+  "mean_loss_difference_selected_minus_t7": -409916.3415823662,
+  "DM_t_stat_HAC_lag1": -3.8996826162089873,
+  "p_value": 0.0029625363349446094,
+  "caveat": "Fold losses overlap in time; Newey-West lag-1 is only a partial autocorrelation correction."
+}

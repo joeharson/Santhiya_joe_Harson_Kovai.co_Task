@@ -1,0 +1,193 @@
+{
+  "source_rows": 124139,
+  "source_start": "2012-10-02 13:00:00",
+  "source_end": "2026-11-30 23:00:00",
+  "unparseable_dates": 0,
+  "in_scope_rows": 34320,
+  "in_scope_start": "2023-01-01 00:00:00",
+  "in_scope_end": "2026-11-30 23:00:00",
+  "duplicate_timestamp_rows": 0,
+  "duplicate_timestamp_groups": 0,
+  "dst": {
+    "2023": {
+      "spring_forward_02_present_rows": 1,
+      "fall_back_01_rows": 1,
+      "spring_hour": "2023-03-12 02:00:00",
+      "fall_hour": "2023-11-05 01:00:00"
+    },
+    "2024": {
+      "spring_forward_02_present_rows": 1,
+      "fall_back_01_rows": 1,
+      "spring_hour": "2024-03-10 02:00:00",
+      "fall_hour": "2024-11-03 01:00:00"
+    },
+    "2025": {
+      "spring_forward_02_present_rows": 1,
+      "fall_back_01_rows": 1,
+      "spring_hour": "2025-03-09 02:00:00",
+      "fall_hour": "2025-11-02 01:00:00"
+    },
+    "2026": {
+      "spring_forward_02_present_rows": 1,
+      "fall_back_01_rows": 1,
+      "spring_hour": "2026-03-08 02:00:00",
+      "fall_hour": "2026-11-01 01:00:00"
+    }
+  },
+  "expected_civil_hours": 34320,
+  "unique_observed_timestamps": 34320,
+  "absent_timestamps": 0,
+  "nan_values_in_present_rows": 45,
+  "rows_with_any_nan_in_present_rows": 15,
+  "numeric_missing_cells_in_grid": {
+    "Total": 15,
+    "West": 15,
+    "East": 15
+  },
+  "structural_dst_nan_rows": 4,
+  "negative_values": {
+    "Total": 0,
+    "West": 0,
+    "East": 0
+  },
+  "zero_values": {
+    "Total": 485,
+    "West": 1093,
+    "East": 1494
+  },
+  "total_not_equal_components": 0,
+  "complete_component_rows": 34305,
+  "zero_stretches_3plus_hours": [
+    {
+      "gap_type": "total equals zero",
+      "start": "2023-03-13 01:00:00",
+      "end": "2023-03-13 03:00:00",
+      "hours": 3,
+      "days": 0.125
+    },
+    {
+      "gap_type": "total equals zero",
+      "start": "2024-01-02 01:00:00",
+      "end": "2024-01-02 03:00:00",
+      "hours": 3,
+      "days": 0.125
+    },
+    {
+      "gap_type": "total equals zero",
+      "start": "2024-01-14 02:00:00",
+      "end": "2024-01-14 04:00:00",
+      "hours": 3,
+      "days": 0.125
+    },
+    {
+      "gap_type": "total equals zero",
+      "start": "2024-03-24 02:00:00",
+      "end": "2024-03-24 04:00:00",
+      "hours": 3,
+      "days": 0.125
+    },
+    {
+      "gap_type": "total equals zero",
+      "start": "2024-05-06 01:00:00",
+      "end": "2024-05-06 03:00:00",
+      "hours": 3,
+      "days": 0.125
+    },
+    {
+      "gap_type": "total equals zero",
+      "start": "2025-02-06 00:00:00",
+      "end": "2025-02-06 02:00:00",
+      "hours": 3,
+      "days": 0.125
+    },
+    {
+      "gap_type": "total equals zero",
+      "start": "2025-07-04 01:00:00",
+      "end": "2025-07-04 03:00:00",
+      "hours": 3,
+      "days": 0.125
+    },
+    {
+      "gap_type": "total equals zero",
+      "start": "2025-11-27 00:00:00",
+      "end": "2025-11-27 04:00:00",
+      "hours": 5,
+      "days": 0.20833333333333334
+    },
+    {
+      "gap_type": "total equals zero",
+      "start": "2025-12-24 00:00:00",
+      "end": "2025-12-24 03:00:00",
+      "hours": 4,
+      "days": 0.16666666666666666
+    },
+    {
+      "gap_type": "total equals zero",
+      "start": "2025-12-25 00:00:00",
+      "end": "2025-12-25 04:00:00",
+      "hours": 5,
+      "days": 0.20833333333333334
+    },
+    {
+      "gap_type": "total equals zero",
+      "start": "2026-01-01 01:00:00",
+      "end": "2026-01-01 03:00:00",
+      "hours": 3,
+      "days": 0.125
+    },
+    {
+      "gap_type": "total equals zero",
+      "start": "2026-11-13 00:00:00",
+      "end": "2026-11-18 12:00:00",
+      "hours": 133,
+      "days": 5.541666666666667
+    }
+  ],
+  "total_high_outlier_threshold_tukey": 631.0,
+  "total_extreme_hour_count": 250,
+  "maximum_hour": {
+    "Date": "2026-05-28 17:00:00",
+    "Total": 951,
+    "West": 229,
+    "East": 722
+  },
+  "gaps": [
+    {
+      "gap_type": "any missing",
+      "start": "2023-04-18",
+      "end": "2023-04-18 10:00:00",
+      "hours": 11,
+      "days": 0.4583333333333333,
+      "class": "medium"
+    },
+    {
+      "gap_type": "any missing",
+      "start": "2026-11-13",
+      "end": "2026-11-18 12:00:00",
+      "hours": 133,
+      "days": 5.541666666666667,
+      "class": "long"
+    }
+  ],
+  "gap_counts": [
+    {
+      "class": "short",
+      "gaps": 0,
+      "hours": 0,
+      "max_hours": NaN
+    },
+    {
+      "class": "medium",
+      "gaps": 1,
+      "hours": 11,
+      "max_hours": 11.0
+    },
+    {
+      "class": "long",
+      "gaps": 1,
+      "hours": 133,
+      "max_hours": 133.0
+    }
+  ],
+  "suspected_zero_outage_hours": 133
+}

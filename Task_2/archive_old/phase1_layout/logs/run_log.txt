@@ -1,0 +1,4 @@
+Phase 1 daily scaffold
+Runtime seconds: 25.0
+Folds: 42
+Final fitted model: models/hgb_post_step_feature_daily.joblib

@@ -1,0 +1,15 @@
+block,weekday,mean,count
+holdout,Friday,-76.89548724947768,11
+holdout,Monday,92.39781719123378,11
+holdout,Saturday,1.8039325505766433,11
+holdout,Sunday,-41.623565815605325,11
+holdout,Thursday,199.6743006367504,11
+holdout,Tuesday,277.9607524261944,11
+holdout,Wednesday,268.451598074967,11
+selection,Friday,97.58413637907803,44
+selection,Monday,-161.28066286285363,44
+selection,Saturday,78.10388057379359,44
+selection,Sunday,-86.57844505669321,44
+selection,Thursday,0.853839371458729,44
+selection,Tuesday,214.23241359774022,44
+selection,Wednesday,3.020649934744256,44

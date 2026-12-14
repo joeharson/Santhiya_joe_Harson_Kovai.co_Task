@@ -1,0 +1,2 @@
+summer,winter,summer_winter,weekday_peak_pct,weekend_midday_pct,most_volatile,most_predictable
+3917.9184782608695,1678.409090909091,2.3343048482529216,51.00438582848611,58.991062885527576,"{'type': 'Weekday', 'hour': 2, 'cv': 1.2192232188022556}","{'type': 'Weekday', 'hour': 9, 'cv': 0.3949000095909496}"

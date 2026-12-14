@@ -1,0 +1,18 @@
+{
+  "method": "CUSUM test on OLS residuals after weekday and 3-harmonic annual seasonality adjustment; split localized by minimum within-segment SSE",
+  "change_date": "2026-01-09",
+  "cusum_statistic": 7.668440105160704,
+  "cusum_pvalue": 1.6737048300450925e-51,
+  "pre_adjusted_mean": 2652.907566460716,
+  "post_adjusted_mean": 3524.1622862907443,
+  "level_shift": 871.2547198300279,
+  "level_shift_pct_of_pre": 0.3284150306798596,
+  "aic_seasonal_only": 18869.298845642126,
+  "aic_gradual_trend": 18540.54450344379,
+  "aic_level_shift": 18495.59476257057,
+  "preferred_specification": "level shift",
+  "like_for_like_2026_vs_2025_pct": 0.22531216111213892,
+  "like_for_like_2025_daily_mean": 2944.8228228228227,
+  "like_for_like_2026_daily_mean": 3608.327217125382,
+  "n_complete_days": 1420
+}

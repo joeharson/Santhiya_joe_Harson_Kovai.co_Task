@@ -1,0 +1,18 @@
+[project]
+name = "fremont-bridge-case-study"
+version = "0.1.0"
+description = "Reproducible analysis of Seattle Fremont Bridge bicycle counter data"
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.10",
+    "numpy>=1.26",
+    "pandas>=2.3",
+    "seaborn>=0.13",
+    "statsmodels>=0.15",
+    "ruptures>=1.1.10",
+    "tabulate>=0.9",
+    "pypdf>=6.0",
+]
+
+[tool.uv]
+package = false
