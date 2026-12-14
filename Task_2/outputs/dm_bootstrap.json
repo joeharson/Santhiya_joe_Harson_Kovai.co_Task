@@ -1,0 +1,9 @@
+{
+  "method": "paired fold-loss t approximation; HLN/overlap caveat",
+  "n_final_test_folds": 11,
+  "mean_mae_improvement_vs_t7": 123.40909090909095,
+  "t_stat": 2.6993586208400644,
+  "p_value": 0.022337945182963604,
+  "bootstrap_95_low": 38.4508116883117,
+  "bootstrap_95_high": 208.81566558441557
+}

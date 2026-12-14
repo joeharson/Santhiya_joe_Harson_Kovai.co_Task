@@ -1,0 +1,4 @@
+{
+  "conflicts_found": [],
+  "verification": "All numeric values printed in the two-page report are selected from facts_task2.json or the referenced forecast/model-score tables."
+}

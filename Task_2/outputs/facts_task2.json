@@ -1,0 +1,86 @@
+[
+  {
+    "id": "selected_model",
+    "value": "same_weekday_4w",
+    "unit": "model",
+    "meaning": "simplest within one SE of best SELECT MAE",
+    "source": "outputs/selection_rule.csv"
+  },
+  {
+    "id": "final_test_mae",
+    "value": 515.2532467532468,
+    "unit": "crossings/day",
+    "meaning": "selected model common-fold final-test MAE",
+    "source": "outputs/common_fold_model_scores.csv"
+  },
+  {
+    "id": "final_test_mase",
+    "value": 0.8067694247310735,
+    "unit": "ratio",
+    "meaning": "MAE divided by t-7 MAE on same common folds",
+    "source": "outputs/common_fold_model_scores.csv"
+  },
+  {
+    "id": "dm_p_value",
+    "value": 0.022337945182963604,
+    "unit": "p-value",
+    "meaning": "paired fold-loss comparison versus t-7",
+    "source": "outputs/dm_bootstrap.json"
+  },
+  {
+    "id": "bootstrap_improvement_low",
+    "value": 38.4508116883117,
+    "unit": "crossings/day",
+    "meaning": "lower 95% bootstrap bound for MAE improvement versus t-7",
+    "source": "outputs/dm_bootstrap.json"
+  },
+  {
+    "id": "forecast_20261201",
+    "value": 3106.75,
+    "unit": "crossings/day",
+    "meaning": "forecast for Tuesday",
+    "source": "outputs/forecast_daily.csv"
+  },
+  {
+    "id": "forecast_20261202",
+    "value": 4205.25,
+    "unit": "crossings/day",
+    "meaning": "forecast for Wednesday",
+    "source": "outputs/forecast_daily.csv"
+  },
+  {
+    "id": "forecast_20261203",
+    "value": 3781.0,
+    "unit": "crossings/day",
+    "meaning": "forecast for Thursday",
+    "source": "outputs/forecast_daily.csv"
+  },
+  {
+    "id": "forecast_20261204",
+    "value": 2628.0,
+    "unit": "crossings/day",
+    "meaning": "forecast for Friday",
+    "source": "outputs/forecast_daily.csv"
+  },
+  {
+    "id": "forecast_20261205",
+    "value": 2174.75,
+    "unit": "crossings/day",
+    "meaning": "forecast for Saturday",
+    "source": "outputs/forecast_daily.csv"
+  },
+  {
+    "id": "forecast_20261206",
+    "value": 1734.5,
+    "unit": "crossings/day",
+    "meaning": "forecast for Sunday",
+    "source": "outputs/forecast_daily.csv"
+  },
+  {
+    "id": "forecast_20261207",
+    "value": 3084.75,
+    "unit": "crossings/day",
+    "meaning": "forecast for Monday",
+    "source": "outputs/forecast_daily.csv"
+  }
+]
