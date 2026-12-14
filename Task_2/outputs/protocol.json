@@ -221,5 +221,6 @@
       "2026-12-06": "Sunday",
       "2026-12-07": "Monday"
     }
-  }
+  },
+  "intervals": "SELECT empirical absolute residual quantiles by horizon; evaluated on FINAL TEST"
 }

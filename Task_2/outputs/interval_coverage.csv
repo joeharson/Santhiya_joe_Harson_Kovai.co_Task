@@ -1,0 +1,3 @@
+nominal_coverage,actual_coverage,mean_interval_width,n,quantile_source
+0.8,0.7662337662337663,1773.757142857143,77,SELECT residuals by horizon
+0.95,0.9090909090909091,2733.735714285714,77,SELECT residuals by horizon

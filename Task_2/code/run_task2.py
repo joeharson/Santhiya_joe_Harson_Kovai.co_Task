@@ -320,6 +320,22 @@ No weather, event, counter-maintenance, directional or independent-count data ar
     with PdfPages(REPORTS/'PREPARATION_GUIDE.pdf') as pdf:
         for title,body in guide: page(pdf,'Preparation guide — '+title,body%(chosen,final_score.MAE) if '%' in body else body)
 
+def write_compact_two_page_report(scores, fc, chosen):
+    """A deliberately dense A4 brief, built separately from the long report."""
+    from matplotlib.backends.backend_pdf import PdfPages
+    final_score=scores[(scores.block=='final_test')&(scores.model==chosen)].iloc[0]
+    t7_score=scores[(scores.block=='final_test')&(scores.model=='seasonal_naive_t7')].iloc[0]
+    with PdfPages(REPORTS/'TWO_PAGE_TECHNICAL_REPORT.pdf') as pdf:
+        fig=plt.figure(figsize=(8.27,11.69));fig.text(.07,.95,'Fremont Bridge — 1–7 Dec 2026 daily forecast',fontsize=17,fontweight='bold',color='#08306b');fig.text(.07,.915,'Decision: use the holiday-safe four-week same-weekday forecast for daily operations.',fontsize=10)
+        ax=fig.add_axes([.07,.48,.86,.38]);ax.imshow(plt.imread(CHARTS/'01_daily_forecast_intervals.png'));ax.axis('off')
+        fig.text(.07,.42,'Method and validation',fontsize=12,fontweight='bold',color='#08306b');fig.text(.07,.355,textwrap.fill('Seven frozen candidates were assessed with rolling weekly origins. TUNE fixed settings; SELECT applied the predeclared one-standard-error simplicity rule; FINAL TEST was scored once. Every model used the same available forecast dates. Selected model: %s.'%chosen,118),fontsize=9,va='top')
+        brief=scores[scores.block.eq('final_test')][['model','MAE','MASE_fixed_t7','fold_win_rate_vs_t7']].copy();brief['MAE']=brief.MAE.map(lambda x:f'{x:.1f}');brief['MASE_fixed_t7']=brief.MASE_fixed_t7.map(lambda x:f'{x:.3f}');brief.columns=['model','MAE','MASE','fold win %'];ax2=fig.add_axes([.07,.10,.86,.20]);ax2.axis('off');tbl=ax2.table(cellText=brief.values,colLabels=brief.columns,loc='upper center',cellLoc='right',colLoc='center');tbl.auto_set_font_size(False);tbl.set_fontsize(7);tbl.scale(1,1.35);fig.text(.07,.055,'FINAL TEST: selected MAE %.1f crossings/day; t-7 MAE %.1f. MASE is calculated on identical common fold-days.'%(final_score.MAE,t7_score.MAE),fontsize=8,color='#555555');pdf.savefig(fig);plt.close(fig)
+        fig=plt.figure(figsize=(8.27,11.69));fig.text(.07,.95,'Forecast table, use and limitations',fontsize=17,fontweight='bold',color='#08306b');fig.text(.07,.915,'Crossings/day. Automated checks confirm 80% intervals are nested inside 95% intervals.',fontsize=9)
+        display=fc[['date','weekday','forecast','pi80_low','pi80_high','pi95_low','pi95_high','t7','mean4']].copy();display['date']=display.date.dt.strftime('%d %b');display=display.round(0);ax=fig.add_axes([.05,.53,.90,.32]);ax.axis('off');tbl=ax.table(cellText=display.astype(str).values,colLabels=display.columns,loc='upper center',cellLoc='right',colLoc='center');tbl.auto_set_font_size(False);tbl.set_fontsize(7.2);tbl.scale(1,1.55)
+        mini=fig.add_axes([.29,.345,.42,.13]);mini.imshow(plt.imread(CHARTS/'03_horizon_error.png'));mini.axis('off')
+        fig.text(.07,.31,'Operational interpretation',fontsize=12,fontweight='bold',color='#08306b');fig.text(.07,.245,textwrap.fill('Use the selected four-week forecast, not t-7, for 3–4 December: t-7 inherits Thanksgiving-period traffic. Prediction intervals use SELECT residuals by horizon and are widened where level-step scenarios extend beyond empirical bounds. The hourly file allocates each daily forecast with recent same-weekday/hour patterns and sums exactly to its daily total.',118),fontsize=8.5,va='top')
+        fig.text(.07,.135,'Limitations and next step',fontsize=12,fontweight='bold',color='#08306b');fig.text(.07,.085,textwrap.fill('Future actuals are unknown. Weather, events, counter-maintenance and independent counts are unavailable, so there is no causal claim about the 2026 change. To test whether it is real rather than a counter change, reconcile calibration logs and manual or independent counts around the suspected date.',118),fontsize=8.5,va='top');fig.text(.07,.035,'Traceability: facts_task2.json; forecast_daily.csv; common_fold_model_scores.csv.',fontsize=7,color='#555555');pdf.savefig(fig);plt.close(fig)
+
 def main():
     for x in [OUT,MODELS,CHARTS,REPORTS,LOGS]:x.mkdir(parents=True,exist_ok=True)
     t=time.time();d,checks=data();tune,select,test=blocks(d);pt=pd.concat([evaluate(d,tune,'tune'),evaluate(d,select,'select'),evaluate(d,test,'final_test')]);pc,drop=common(pt); scores=score(pc);chosen,rule=choose(scores[scores.block.eq('select')]); fc=final(d,pc,chosen)
@@ -364,6 +380,7 @@ def main():
         for i in range(7):page(pdf,f'Preparation guide — {i+1}','Forecasting is like practising with old weeks before predicting a new week. MAE is average miss in crossings; MASE compares with last-week same weekday. Interview Q&A: Why common folds? Fair comparison. Why holidays? They distort ordinary traffic. Why no weather? It was not provided. What proves the future? Nothing; backtests are evidence, not a guarantee. What not to say: do not claim causality, certainty, or physical capacity from counts alone.')
     # Overwrite legacy placeholders with the complete, traceable report set.
     write_better_reports(scores,rule,fc,horizon,novdec,losses,coverage,sens,m4dates,dm,chosen,tune,select,test)
+    write_compact_two_page_report(scores,fc,chosen)
     ensure(all((REPORTS/x).exists() for x in ['COMPLETE_REPORT_TASK2.md','COMPLETE_REPORT_TASK2.pdf','TWO_PAGE_TECHNICAL_REPORT.pdf','PREPARATION_GUIDE.pdf']),'required report missing')
     import fitz
     renders=OUT/'pdf_renders';renders.mkdir(exist_ok=True);pages={}

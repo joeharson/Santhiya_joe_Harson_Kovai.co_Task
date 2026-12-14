@@ -3,5 +3,5 @@ PASS fixed MASE
 PASS forecast assertions
 PASS required reports
 PASS hourly sums
-PASS PDF rendering/pages {'COMPLETE_REPORT_TASK2.pdf': 25, 'TWO_PAGE_TECHNICAL_REPORT.pdf': 2, 'PREPARATION_GUIDE.pdf': 7}
-Runtime seconds: 70.1
+PASS PDF rendering/pages {'COMPLETE_REPORT_TASK2.pdf': 24, 'TWO_PAGE_TECHNICAL_REPORT.pdf': 2, 'PREPARATION_GUIDE.pdf': 7}
+Runtime seconds: 69.7
